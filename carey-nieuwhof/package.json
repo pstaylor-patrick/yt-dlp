@@ -5,6 +5,7 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
+    "cache:hydrate": "bash ./cache-hydrate.sh",
     "scrape:youtube": "CAREY_YTDLP_VERBOSE=1 CAREY_HEARTBEAT_MS=5000 tsx scrape-youtube/index.ts",
     "scrape:youtube:sample": "CAREY_MAX_VIDEOS=2 CAREY_YTDLP_VERBOSE=1 CAREY_HEARTBEAT_MS=5000 tsx scrape-youtube/index.ts",
     "format": "prettier --write .",
@@ -18,7 +19,6 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "packageManager": "pnpm@10.21.0",
   "devDependencies": {
     "@vitest/coverage-v8": "^4.0.0",
     "@types/node": "^24.10.0",

@@ -8,32 +8,35 @@ upserts each video into `cn_youtube.videos` via Drizzle ORM.
 
 ### Requirements
 
-- `pnpm` (the workspace already pins `pnpm@10.x` in `package.json`)
-- Node.js 20+ (for native `tsx`/ESM features)
+- Docker (the container bundles Node, TypeScript tooling, and yt-dlp)
 - A reachable Postgres instance plus credentials in `.env.local`
-- An executable `yt-dlp` or `yt-dlp.sh` somewhere between this directory and the
-  repo root (run commands from the repo so detection works)
+- Optional: a local `yt-dlp` binary; the scraper now also falls back to a
+  system-installed `yt-dlp` on `PATH`
 
 ### Setup
 
 1. Copy `.env.example` to `.env.local` and set `POSTGRES_URL` (or `DATABASE_URL`)
    plus any Carey-specific overrides you need.
-2. Install dependencies: `pnpm install`.
-3. Hydrate the local Drizzle schema snapshot from the target database so the
-   TypeScript code has the right table definitions: `pnpm db:pull`.
+2. Nothing else is required locally; the Docker image installs all runtime
+   dependencies and bundles `yt-dlp`.
 
 > This package no longer generates or applies migrations; another service owns
 > schema changes and we simply mirror the definitions so Drizzle ORM stays
 > type-safe.
 
-### Running a scrape
+### Running a scrape (Docker)
 
-- Full channel sync: `pnpm scrape:youtube`
-- Quick smoke test (limits to two videos): `pnpm scrape:youtube:sample`
+- Full channel sync: `./cache-hydrate.sh`
+- Quick smoke test (limits to two videos): `CAREY_MAX_VIDEOS=2 ./cache-hydrate.sh`
+
+The script builds (or rebuilds) a `carey-nieuwhof-scraper` image in this folder,
+then runs it with your `.env.local` (override the env file path with `ENV_FILE`).
+`scrape-youtube/videos.json` is volume-mounted back to the host for inspection.
 
 Both commands:
 
-1. Load environment variables from the nearest `.env.local`/`.env`.
+1. Load environment variables from the nearest `.env.local`/`.env` (mounted into
+   the container via `--env-file`).
 2. Walk up directories until a local `yt-dlp` executable is found.
 3. Invoke `yt-dlp --dump-json --skip-download` against the configured playlist.
 4. Stream/parse each JSON line, logging heartbeats so long runs stay chatty.
@@ -74,13 +77,12 @@ fields (`channel_url`, `title`, `uploaded_at`, etc.) and the full yt-dlp payload
 
 ### Troubleshooting
 
-- **Cannot find yt-dlp**: ensure you run the command from somewhere inside the
-  fork so `scrape-youtube/index.ts` can locate `./yt-dlp` or `./yt-dlp.sh`.
+- **Cannot find yt-dlp**: the container installs `yt-dlp` via `pip`, but you can
+  also place `yt-dlp`/`yt-dlp.sh` alongside the repo and it will be detected.
 - **No data written**: confirm the Postgres URL is reachable and `videos.json`
   exists—lack of JSON output usually means yt-dlp could not access the channel.
-- **Schema drift**: run `pnpm db:pull` to rehydrate the schema snapshot from the
-  source database—this project intentionally does not generate or apply
-  migrations anymore.
+- **Schema drift**: run `npm run db:pull` inside the container if you need to
+  refresh the Drizzle snapshot; local pnpm is no longer required.
 
-That’s it—hit `pnpm scrape:youtube` whenever you want a fresh Carey Nieuwhof
+That’s it—run `./cache-hydrate.sh` whenever you want a fresh Carey Nieuwhof
 metadata snapshot.
