@@ -188,8 +188,8 @@ async function main() {
   }
   const breakOnExistingEnabled = Boolean(
     downloadArchiveHandle &&
-      bootstrapState.knownVideoIds.size > 0 &&
-      !backfillModeEnabled,
+    bootstrapState.knownVideoIds.size > 0 &&
+    !backfillModeEnabled,
   );
   if (breakOnExistingEnabled) {
     console.log(
@@ -948,8 +948,16 @@ async function locateYtDlp(startDir: string) {
     currentDir = parentDir;
   }
 
+  // Check system paths (for GitHub Actions and other CI environments)
+  const systemPaths = ["/usr/local/bin/yt-dlp", "/usr/bin/yt-dlp"];
+  for (const systemPath of systemPaths) {
+    if (await isExecutable(systemPath)) {
+      return systemPath;
+    }
+  }
+
   throw new Error(
-    "Unable to locate yt-dlp or yt-dlp.sh. Please ensure you run this script inside the forked yt-dlp repository.",
+    "Unable to locate yt-dlp or yt-dlp.sh. Please ensure you run this script inside the forked yt-dlp repository or install yt-dlp globally.",
   );
 }
 
