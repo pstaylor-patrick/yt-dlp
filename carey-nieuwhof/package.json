@@ -7,7 +7,8 @@
   "scripts": {
     "scrape:youtube": "CAREY_YTDLP_VERBOSE=1 CAREY_HEARTBEAT_MS=5000 tsx scrape-youtube/index.ts",
     "scrape:youtube:sample": "CAREY_MAX_VIDEOS=2 CAREY_YTDLP_VERBOSE=1 CAREY_HEARTBEAT_MS=5000 tsx scrape-youtube/index.ts",
-    "format": "prettier --write .",
+    "format": "pnpm format:fix",
+    "format:fix": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "lint": "eslint --max-warnings 0",
