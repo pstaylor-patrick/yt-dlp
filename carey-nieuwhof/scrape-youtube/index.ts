@@ -188,8 +188,8 @@ async function main() {
   }
   const breakOnExistingEnabled = Boolean(
     downloadArchiveHandle &&
-      bootstrapState.knownVideoIds.size > 0 &&
-      !backfillModeEnabled,
+    bootstrapState.knownVideoIds.size > 0 &&
+    !backfillModeEnabled,
   );
   if (breakOnExistingEnabled) {
     console.log(
@@ -948,8 +948,13 @@ async function locateYtDlp(startDir: string) {
     currentDir = parentDir;
   }
 
+  const systemYtDlp = await findExecutableOnPath("yt-dlp");
+  if (systemYtDlp) {
+    return systemYtDlp;
+  }
+
   throw new Error(
-    "Unable to locate yt-dlp or yt-dlp.sh. Please ensure you run this script inside the forked yt-dlp repository.",
+    "Unable to locate yt-dlp or yt-dlp.sh in the repository tree or on PATH.",
   );
 }
 
@@ -969,6 +974,20 @@ async function isExecutable(filePath: string) {
       return false;
     }
   }
+}
+
+async function findExecutableOnPath(executable: string) {
+  const pathEntries = (process.env.PATH ?? "").split(path.delimiter);
+  for (const entry of pathEntries) {
+    if (!entry) {
+      continue;
+    }
+    const candidate = path.join(entry, executable);
+    if (await isExecutable(candidate)) {
+      return candidate;
+    }
+  }
+  return null;
 }
 
 function buildChannelInsertPayload(
